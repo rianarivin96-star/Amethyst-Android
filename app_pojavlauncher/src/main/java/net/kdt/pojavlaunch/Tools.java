@@ -156,7 +156,7 @@ public final class Tools {
 
 
     private static File getPojavStorageRoot(Context ctx) {
-        if(SDK_INT >= 29) {
+        if(SDK_INT >= 29 && !(SDK_INT >= 30 && Environment.isExternalStorageManager())) {
             return ctx.getExternalFilesDir(null);
         }else{
             return new File(Environment.getExternalStorageDirectory(),"games/Amethyst");

@@ -23,6 +23,7 @@ public class TestStorageActivity extends Activity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 29 && !isStorageAllowed(this)) requestStoragePermission();
+        else if(Build.VERSION.SDK_INT >= 30 && !android.os.Environment.isExternalStorageManager()) askAllFilesAccess();
         else exit();
     }
 
@@ -54,6 +55,23 @@ public class TestStorageActivity extends Activity {
 
         ActivityCompat.requestPermissions(this, new String[]{
                 Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE}, REQUEST_STORAGE_REQUEST_CODE);
+    }
+
+    private void askAllFilesAccess() {
+        try {
+            startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, android.net.Uri.parse("package:" + getPackageName())), 2);
+        } catch (Exception e) { exit(); }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if(requestCode != 2) return;
+        if(android.os.Environment.isExternalStorageManager()) {
+            startActivity(new Intent(this, TestStorageActivity.class));
+            finish();
+            Runtime.getRuntime().exit(0);
+        } else exit();
     }
 
     private void exit() {
